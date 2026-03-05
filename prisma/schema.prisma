@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Record {
+  id        String   @id @default(uuid())
+  name      String
+  data      Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("records")
+}
+
+enum ReservationStatus {
+  HOLD
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+model Room {
+  id           String        @id @default(uuid())
+  name         String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  reservations Reservation[]
+
+  @@map("rooms")
+}
+
+model Reservation {
+  id            String            @id @default(uuid())
+  roomId        String            @map("room_id")
+  userId        String            @map("user_id")
+  startTime     DateTime          @map("start_time")
+  endTime       DateTime          @map("end_time")
+  status        ReservationStatus @default(HOLD)
+  holdExpiresAt DateTime          @map("hold_expires_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  room          Room              @relation(fields: [roomId], references: [id])
+
+  @@map("reservations")
+}
